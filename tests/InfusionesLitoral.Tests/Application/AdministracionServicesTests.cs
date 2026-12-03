@@ -263,6 +263,73 @@ public class AdministracionServicesTests
         Assert.False(duplicado.IsSuccess);
     }
 
+    [Fact]
+    public async Task RolService_ReactivarConAreaInactiva_DevuelveFailure_YConAreaActiva_PermiteReactivar()
+    {
+        var uow = new InMemoryUnitOfWork();
+        var area = new Area("Producción");
+        await uow.Areas.AddAsync(area);
+        await uow.SaveChangesAsync();
+
+        var rol = new Rol("Operario", area, 900_000m);
+        rol.Desactivar();
+        await uow.Roles.AddAsync(rol);
+        await uow.SaveChangesAsync();
+
+        area.Desactivar();
+
+        var service = new RolService(uow);
+        var conAreaInactiva = await service.CambiarEstadoAsync(rol.Id, true);
+
+        Assert.False(conAreaInactiva.IsSuccess);
+        Assert.False(rol.Activo);
+
+        area.Activar();
+        var conAreaActiva = await service.CambiarEstadoAsync(rol.Id, true);
+
+        Assert.True(conAreaActiva.IsSuccess);
+        Assert.True(rol.Activo);
+    }
+
+    [Fact]
+    public async Task EmpleadoService_ReactivarConAreaORolInactivos_DevuelveFailure_YConAmbosActivos_PermiteReactivar()
+    {
+        var uow = new InMemoryUnitOfWork();
+        var area = new Area("Logística");
+        await uow.Areas.AddAsync(area);
+        await uow.SaveChangesAsync();
+
+        var rol = new Rol("Operario", area, 880_000m);
+        await uow.Roles.AddAsync(rol);
+        await uow.SaveChangesAsync();
+
+        var empleado = new Empleado(1008, "37888999", "Sofía", "Méndez", new DateOnly(2024, 4, 1), area, rol);
+        empleado.Desactivar();
+        await uow.Empleados.AddAsync(empleado);
+        await uow.SaveChangesAsync();
+
+        var service = new EmpleadoService(uow);
+
+        // Con rol inactivo (área activa) -> falla
+        rol.Desactivar();
+        var conRolInactivo = await service.CambiarEstadoAsync(empleado.Id, true);
+        Assert.False(conRolInactivo.IsSuccess);
+        Assert.False(empleado.Activo);
+
+        // Con área inactiva (rol activo) -> falla
+        rol.Activar();
+        area.Desactivar();
+        var conAreaInactiva = await service.CambiarEstadoAsync(empleado.Id, true);
+        Assert.False(conAreaInactiva.IsSuccess);
+        Assert.False(empleado.Activo);
+
+        // Con ambos activos -> permite reactivar
+        area.Activar();
+        var conAmbosActivos = await service.CambiarEstadoAsync(empleado.Id, true);
+        Assert.True(conAmbosActivos.IsSuccess);
+        Assert.True(empleado.Activo);
+    }
+
     // --- Fakes livianos en memoria para tests de Application ---
 
     private sealed class InMemoryUnitOfWork : IUnitOfWork

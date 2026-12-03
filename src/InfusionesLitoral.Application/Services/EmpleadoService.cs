@@ -152,9 +152,16 @@ public class EmpleadoService : IEmpleadoService
             return Result.Failure("No se encontró el empleado especificado.");
 
         if (activo)
+        {
+            if (!empleado.Area.Activo || !empleado.Rol.Activo)
+                return Result.Failure("No se puede reactivar el empleado porque su área o rol asociado está inactivo.");
+
             empleado.Activar();
+        }
         else
+        {
             empleado.Desactivar();
+        }
 
         _uow.Empleados.Update(empleado);
         await _uow.SaveChangesAsync(ct);

@@ -123,13 +123,21 @@ public class RolService : IRolService
         if (rol is null)
             return Result.Failure("No se encontró el rol especificado.");
 
-        if (!activo && await _uow.Roles.HasActiveEmployeesAsync(id, ct))
-            return Result.Failure("No se puede desactivar el rol porque tiene empleados activos asignados.");
-
         if (activo)
+        {
+            var area = await _uow.Areas.GetByIdAsync(rol.AreaId, ct);
+            if (area is null || !area.Activo)
+                return Result.Failure("No se puede reactivar el rol porque su área asociada está inactiva.");
+
             rol.Activar();
+        }
         else
+        {
+            if (await _uow.Roles.HasActiveEmployeesAsync(id, ct))
+                return Result.Failure("No se puede desactivar el rol porque tiene empleados activos asignados.");
+
             rol.Desactivar();
+        }
 
         _uow.Roles.Update(rol);
         await _uow.SaveChangesAsync(ct);
