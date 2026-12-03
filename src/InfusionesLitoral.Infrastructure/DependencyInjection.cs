@@ -1,6 +1,7 @@
 using InfusionesLitoral.Application.Interfaces;
 using InfusionesLitoral.Application.Services;
 using InfusionesLitoral.Domain.Services;
+using InfusionesLitoral.Infrastructure.Excel;
 using InfusionesLitoral.Infrastructure.Persistence;
 using InfusionesLitoral.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
@@ -51,6 +52,7 @@ public static class DependencyInjection
         services.AddScoped<IAsistenciaRepository, AsistenciaRepository>();
         services.AddScoped<IFeriadoRepository, FeriadoRepository>();
         services.AddScoped<ILiquidacionRepository, LiquidacionRepository>();
+        services.AddScoped<IExcelImportReader, ClosedXmlExcelImportReader>();
 
         return services;
     }
