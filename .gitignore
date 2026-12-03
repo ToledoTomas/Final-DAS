@@ -1,0 +1,10 @@
+# .NET build artifacts
+bin/
+obj/
+.vs/
+*.user
+*.suo
+TestResults/
+
+# Tooling / workflow state
+.superpowers/
