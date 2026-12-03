@@ -4,12 +4,20 @@ namespace InfusionesLitoral.Domain.Common;
 
 internal static class DomainGuard
 {
-    public static string RequireNotBlank(string? value, string message)
+    public static string RequireNotBlank(
+        string? value,
+        string emptyMessage,
+        int? maxLength = null,
+        string? maxLengthMessage = null)
     {
         if (string.IsNullOrWhiteSpace(value))
-            throw new DomainException(message);
+            throw new DomainException(emptyMessage);
 
-        return value.Trim();
+        var trimmed = value.Trim();
+        if (maxLength.HasValue && trimmed.Length > maxLength.Value)
+            throw new DomainException(maxLengthMessage ?? $"La longitud máxima permitida es de {maxLength.Value} caracteres.");
+
+        return trimmed;
     }
 
     public static int RequirePositive(int value, string message)

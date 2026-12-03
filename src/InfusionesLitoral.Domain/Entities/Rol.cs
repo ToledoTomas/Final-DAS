@@ -39,7 +39,11 @@ public class Rol
 
     public void Actualizar(string nombre, decimal sueldoBase)
     {
-        Nombre = DomainGuard.RequireNotBlank(nombre, "El nombre del rol es obligatorio.");
+        Nombre = DomainGuard.RequireNotBlank(
+            nombre,
+            "El nombre del rol es obligatorio.",
+            100,
+            "El nombre del rol no puede superar los 100 caracteres.");
         SueldoBase = DomainGuard.RequirePositive(sueldoBase, "El sueldo base debe ser mayor a cero.");
     }
 

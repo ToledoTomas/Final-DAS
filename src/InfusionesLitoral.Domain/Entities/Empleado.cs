@@ -51,8 +51,16 @@ public partial class Empleado
         if (!DniRegex().IsMatch(dniNormalizado))
             throw new DomainException("El DNI debe contener entre 7 y 9 dígitos numéricos.");
 
-        var nombreNormalizado = DomainGuard.RequireNotBlank(nombre, "El nombre del empleado es obligatorio.");
-        var apellidoNormalizado = DomainGuard.RequireNotBlank(apellido, "El apellido del empleado es obligatorio.");
+        var nombreNormalizado = DomainGuard.RequireNotBlank(
+            nombre,
+            "El nombre del empleado es obligatorio.",
+            100,
+            "El nombre del empleado no puede superar los 100 caracteres.");
+        var apellidoNormalizado = DomainGuard.RequireNotBlank(
+            apellido,
+            "El apellido del empleado es obligatorio.",
+            100,
+            "El apellido del empleado no puede superar los 100 caracteres.");
 
         if (fechaIngreso > DateOnly.FromDateTime(DateTime.Today))
             throw new DomainException("La fecha de ingreso no puede ser futura.");

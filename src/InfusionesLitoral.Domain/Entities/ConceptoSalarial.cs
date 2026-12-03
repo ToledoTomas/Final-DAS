@@ -39,7 +39,11 @@ public class ConceptoSalarial
         decimal valor,
         bool esGlobal)
     {
-        var nombreNormalizado = DomainGuard.RequireNotBlank(nombre, "El nombre del concepto salarial es obligatorio.");
+        var nombreNormalizado = DomainGuard.RequireNotBlank(
+            nombre,
+            "El nombre del concepto salarial es obligatorio.",
+            120,
+            "El nombre del concepto salarial no puede superar los 120 caracteres.");
 
         if (!Enum.IsDefined(tipo))
             throw new DomainException("El tipo de concepto salarial no es válido.");

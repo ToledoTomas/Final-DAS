@@ -23,6 +23,10 @@ public class Feriado
 
     public void ActualizarDescripcion(string descripcion)
     {
-        Descripcion = DomainGuard.RequireNotBlank(descripcion, "La descripción del feriado es obligatoria.");
+        Descripcion = DomainGuard.RequireNotBlank(
+            descripcion,
+            "La descripción del feriado es obligatoria.",
+            150,
+            "La descripción del feriado no puede superar los 150 caracteres.");
     }
 }

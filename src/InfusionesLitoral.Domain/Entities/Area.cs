@@ -26,7 +26,11 @@ public class Area
 
     public void ActualizarNombre(string nombre)
     {
-        Nombre = DomainGuard.RequireNotBlank(nombre, "El nombre del área es obligatorio.");
+        Nombre = DomainGuard.RequireNotBlank(
+            nombre,
+            "El nombre del área es obligatorio.",
+            100,
+            "El nombre del área no puede superar los 100 caracteres.");
     }
 
     public void Activar() => Activo = true;

@@ -210,4 +210,56 @@ public class EntidadesDominioTests
         Assert.Contains(empleado.ConceptosAsignados, x => x.ConceptoSalarialId == 2);
         Assert.Contains(empleado.ConceptosAsignados, x => x.ConceptoSalarialId == 3);
     }
+
+    [Fact]
+    public void Entidades_LongitudesEnLimite_AceptaDespuesDeTrim()
+    {
+        var area = new Area($"  {new string('A', 100)}  ");
+        var rol = new Rol($"  {new string('R', 100)}  ", area, 500_000m);
+        var empleado = new Empleado(
+            1020,
+            "30123456",
+            $"  {new string('N', 100)}  ",
+            $"  {new string('P', 100)}  ",
+            new DateOnly(2024, 1, 10),
+            area,
+            rol);
+        var concepto = new ConceptoSalarial(
+            $"  {new string('C', 120)}  ",
+            TipoConcepto.Adicional,
+            TipoCalculoConcepto.MontoFijo,
+            10_000m,
+            false);
+        var feriado = new Feriado(new DateOnly(2026, 7, 9), $"  {new string('F', 150)}  ");
+
+        Assert.Equal(100, area.Nombre.Length);
+        Assert.Equal(100, rol.Nombre.Length);
+        Assert.Equal(100, empleado.Nombre.Length);
+        Assert.Equal(100, empleado.Apellido.Length);
+        Assert.Equal(120, concepto.Nombre.Length);
+        Assert.Equal(150, feriado.Descripcion.Length);
+    }
+
+    [Fact]
+    public void Entidades_LongitudesExcedidas_LanzaDomainException()
+    {
+        var areaValida = new Area("Producción");
+        var rolValido = new Rol("Operario", areaValida, 500_000m);
+
+        Assert.Throws<DomainException>(() => new Area(new string('A', 101)));
+        Assert.Throws<DomainException>(() => areaValida.ActualizarNombre(new string('A', 101)));
+
+        Assert.Throws<DomainException>(() => new Rol(new string('R', 101), areaValida, 500_000m));
+        Assert.Throws<DomainException>(() => rolValido.Actualizar(new string('R', 101), 500_000m));
+
+        Assert.Throws<DomainException>(() => new Empleado(
+            1021, "30123456", new string('N', 101), "Pérez", new DateOnly(2024, 1, 10), areaValida, rolValido));
+        Assert.Throws<DomainException>(() => new Empleado(
+            1022, "30123456", "Juan", new string('P', 101), new DateOnly(2024, 1, 10), areaValida, rolValido));
+
+        Assert.Throws<DomainException>(() => new ConceptoSalarial(
+            new string('C', 121), TipoConcepto.Adicional, TipoCalculoConcepto.MontoFijo, 10_000m, false));
+
+        Assert.Throws<DomainException>(() => new Feriado(new DateOnly(2026, 7, 9), new string('F', 151)));
+    }
 }
