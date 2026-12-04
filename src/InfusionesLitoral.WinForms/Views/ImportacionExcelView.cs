@@ -542,7 +542,17 @@ public sealed class ImportacionExcelView : UserControl
                 $"Empleados: {resumen.EmpleadosImportados} importados, {resumen.EmpleadosOmitidos} omitidos.\n" +
                 $"Asistencias: {resumen.AsistenciasImportadas} importadas, {resumen.AsistenciasOmitidas} omitidas.";
 
-            if (totalAvisos > 0)
+            var sinNovedades = resumen.EmpleadosImportados == 0 && resumen.AsistenciasImportadas == 0 &&
+                               resumen.EmpleadosOmitidos + resumen.AsistenciasOmitidas > 0;
+
+            if (totalAvisos == 0 && sinNovedades)
+            {
+                UiTheme.MostrarAdvertencia(
+                    this,
+                    "No se importaron registros nuevos: todos los empleados y asistencias del archivo ya estaban cargados " +
+                    $"en el sistema (se omitieron para evitar duplicados).\n\n{mensajeResumen}");
+            }
+            else if (totalAvisos > 0)
             {
                 UiTheme.MostrarAdvertencia(
                     this,

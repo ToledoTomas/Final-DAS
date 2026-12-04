@@ -256,11 +256,13 @@ public sealed class LiquidacionView : UserControl
         var lblTitulo = UiTheme.CrearTituloSeccion("Nómina Activa del Período");
         lblTitulo.Margin = new Padding(0, 6, 0, 0);
 
+        // Sin wrap: dentro de una columna AutoSize, un FlowLayoutPanel con wrap informa como ancho preferido
+        // el del botón más ancho y oculta "Procesar Liquidación".
         var acciones = new FlowLayoutPanel
         {
             AutoSize = true,
             FlowDirection = FlowDirection.LeftToRight,
-            WrapContents = true,
+            WrapContents = false,
             Margin = new Padding(0)
         };
 
