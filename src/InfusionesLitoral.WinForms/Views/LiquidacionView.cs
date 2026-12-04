@@ -72,6 +72,7 @@ public sealed class LiquidacionView : UserControl
 
     private BindingList<EmpleadoLiquidacionRow> _filas = [];
     private bool _actualizandoUi;
+    private bool _eventosPeriodoSuscritos;
     private bool _busy;
     private int _solicitudPeriodoSeq;
 
@@ -141,7 +142,6 @@ public sealed class LiquidacionView : UserControl
             ThousandsSeparator = false,
             Margin = new Padding(0, 4, 18, 0)
         };
-        _nudAnio.ValueChanged += Periodo_Changed;
 
         var lblMes = new Label
         {
@@ -158,11 +158,8 @@ public sealed class LiquidacionView : UserControl
             DropDownStyle = ComboBoxStyle.DropDownList,
             Width = 175,
             Margin = new Padding(0, 4, 18, 0),
-            DisplayMember = nameof(MesItem.Nombre),
-            DataSource = CrearItemsMes()
+            DisplayMember = nameof(MesItem.Nombre)
         };
-        _cmbMes.SelectedIndex = 10; // Noviembre (11) por defecto para probar Registros.xlsx de inmediato.
-        _cmbMes.SelectedIndexChanged += Periodo_Changed;
 
         _btnConsultarPeriodo = UiTheme.CrearBotonPrimario("Consultar período", 155);
         _btnConsultarPeriodo.Margin = new Padding(0);
@@ -362,6 +359,19 @@ public sealed class LiquidacionView : UserControl
     {
         try
         {
+            _actualizandoUi = true;
+            try
+            {
+                _cmbMes.DisplayMember = nameof(MesItem.Nombre);
+                _cmbMes.DataSource = CrearItemsMes();
+                _cmbMes.SelectedIndex = 10; // Noviembre (11) por defecto para probar Registros.xlsx de inmediato.
+            }
+            finally
+            {
+                _actualizandoUi = false;
+            }
+
+            SuscribirEventosPeriodo();
             await ConsultarPeriodoAsync();
         }
         catch (Exception ex)
@@ -369,6 +379,16 @@ public sealed class LiquidacionView : UserControl
             if (!IsDisposed)
                 UiTheme.MostrarError(this, $"No se pudo consultar el período de liquidación.\n\n{ex.Message}");
         }
+    }
+
+    private void SuscribirEventosPeriodo()
+    {
+        if (_eventosPeriodoSuscritos)
+            return;
+
+        _nudAnio.ValueChanged += Periodo_Changed;
+        _cmbMes.SelectedIndexChanged += Periodo_Changed;
+        _eventosPeriodoSuscritos = true;
     }
 
     private async void Periodo_Changed(object? sender, EventArgs e)

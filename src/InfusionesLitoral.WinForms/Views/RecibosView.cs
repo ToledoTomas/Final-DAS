@@ -60,6 +60,7 @@ public sealed class RecibosView : UserControl
     private DataGridView _dgvDetalle = null!;
 
     private bool _actualizandoUi;
+    private bool _eventosFiltroSuscritos;
     private bool _busy;
     private int _solicitudListaSeq;
     private int _solicitudDetalleSeq;
@@ -132,7 +133,6 @@ public sealed class RecibosView : UserControl
             ForeColor = UiTheme.TextPrimary,
             Margin = new Padding(0, 7, 6, 0)
         };
-        _chkTodosAnios.CheckedChanged += ChkTodosAnios_CheckedChanged;
 
         _nudAnio = new NumericUpDown
         {
@@ -145,7 +145,6 @@ public sealed class RecibosView : UserControl
             ThousandsSeparator = false,
             Margin = new Padding(0, 4, 14, 0)
         };
-        _nudAnio.ValueChanged += Filtro_Changed;
 
         var lblMes = CrearEtiquetaInline("Mes:");
         _cmbMes = new ComboBox
@@ -154,10 +153,8 @@ public sealed class RecibosView : UserControl
             DropDownStyle = ComboBoxStyle.DropDownList,
             Width = 155,
             Margin = new Padding(0, 4, 14, 0),
-            DisplayMember = nameof(FiltroMesItem.Nombre),
-            DataSource = CrearItemsMes()
+            DisplayMember = nameof(FiltroMesItem.Nombre)
         };
-        _cmbMes.SelectedIndexChanged += Filtro_Changed;
 
         var lblEmpleado = CrearEtiquetaInline("Empleado:");
         _cmbEmpleado = new ComboBox
@@ -166,10 +163,8 @@ public sealed class RecibosView : UserControl
             DropDownStyle = ComboBoxStyle.DropDownList,
             Width = 245,
             Margin = new Padding(0, 4, 14, 0),
-            DisplayMember = nameof(FiltroEmpleadoItem.Nombre),
-            DataSource = new List<FiltroEmpleadoItem> { new(null, "Todos los empleados") }
+            DisplayMember = nameof(FiltroEmpleadoItem.Nombre)
         };
-        _cmbEmpleado.SelectedIndexChanged += Filtro_Changed;
 
         _btnBuscar = UiTheme.CrearBotonPrimario("Buscar", 92);
         _btnBuscar.Margin = new Padding(0, 0, 8, 0);
@@ -465,6 +460,24 @@ public sealed class RecibosView : UserControl
     {
         try
         {
+            _actualizandoUi = true;
+            try
+            {
+                _cmbMes.DisplayMember = nameof(FiltroMesItem.Nombre);
+                _cmbMes.DataSource = CrearItemsMes();
+                _cmbMes.SelectedIndex = 0;
+
+                _cmbEmpleado.DisplayMember = nameof(FiltroEmpleadoItem.Nombre);
+                _cmbEmpleado.DataSource = new List<FiltroEmpleadoItem> { new(null, "Todos los empleados") };
+                _cmbEmpleado.SelectedIndex = 0;
+            }
+            finally
+            {
+                _actualizandoUi = false;
+            }
+
+            SuscribirEventosFiltro();
+
             await CargarEmpleadosFiltroAsync();
             if (IsDisposed)
                 return;
@@ -476,6 +489,18 @@ public sealed class RecibosView : UserControl
             if (!IsDisposed)
                 UiTheme.MostrarError(this, $"No se pudieron cargar los recibos.\n\n{ex.Message}");
         }
+    }
+
+    private void SuscribirEventosFiltro()
+    {
+        if (_eventosFiltroSuscritos)
+            return;
+
+        _chkTodosAnios.CheckedChanged += ChkTodosAnios_CheckedChanged;
+        _nudAnio.ValueChanged += Filtro_Changed;
+        _cmbMes.SelectedIndexChanged += Filtro_Changed;
+        _cmbEmpleado.SelectedIndexChanged += Filtro_Changed;
+        _eventosFiltroSuscritos = true;
     }
 
     private async void ChkTodosAnios_CheckedChanged(object? sender, EventArgs e)

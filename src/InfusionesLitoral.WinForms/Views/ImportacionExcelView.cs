@@ -52,6 +52,7 @@ public sealed class ImportacionExcelView : UserControl
     private Label _lblCantidadAsistencias = null!;
 
     private bool _actualizandoUi;
+    private bool _eventosFiltroSuscritos;
     private int _solicitudAsistenciasSeq;
 
     public ImportacionExcelView(IServiceScopeFactory scopeFactory)
@@ -318,7 +319,6 @@ public sealed class ImportacionExcelView : UserControl
             ForeColor = UiTheme.TextPrimary,
             Margin = new Padding(0, 7, 6, 0)
         };
-        _chkTodosAnios.CheckedChanged += ChkTodosAnios_CheckedChanged;
 
         _nudAnio = new NumericUpDown
         {
@@ -332,7 +332,6 @@ public sealed class ImportacionExcelView : UserControl
             Enabled = false,
             Margin = new Padding(0, 4, 14, 0)
         };
-        _nudAnio.ValueChanged += Filtro_Changed;
 
         var lblMes = CrearEtiquetaInline("Mes:");
         _cmbMes = new ComboBox
@@ -341,10 +340,8 @@ public sealed class ImportacionExcelView : UserControl
             DropDownStyle = ComboBoxStyle.DropDownList,
             Width = 155,
             Margin = new Padding(0, 4, 14, 0),
-            DisplayMember = nameof(FiltroMesItem.Nombre),
-            DataSource = CrearItemsMes()
+            DisplayMember = nameof(FiltroMesItem.Nombre)
         };
-        _cmbMes.SelectedIndexChanged += Filtro_Changed;
 
         var lblEmpleado = CrearEtiquetaInline("Empleado:");
         _cmbEmpleado = new ComboBox
@@ -353,10 +350,8 @@ public sealed class ImportacionExcelView : UserControl
             DropDownStyle = ComboBoxStyle.DropDownList,
             Width = 250,
             Margin = new Padding(0, 4, 14, 0),
-            DisplayMember = nameof(FiltroEmpleadoItem.Nombre),
-            DataSource = new List<FiltroEmpleadoItem> { new(null, "Todos los empleados") }
+            DisplayMember = nameof(FiltroEmpleadoItem.Nombre)
         };
-        _cmbEmpleado.SelectedIndexChanged += Filtro_Changed;
 
         _btnFiltrar = UiTheme.CrearBotonPrimario("Buscar", 90);
         _btnFiltrar.Margin = new Padding(0, 0, 8, 0);
@@ -416,6 +411,24 @@ public sealed class ImportacionExcelView : UserControl
     {
         try
         {
+            _actualizandoUi = true;
+            try
+            {
+                _cmbMes.DisplayMember = nameof(FiltroMesItem.Nombre);
+                _cmbMes.DataSource = CrearItemsMes();
+                _cmbMes.SelectedIndex = 0;
+
+                _cmbEmpleado.DisplayMember = nameof(FiltroEmpleadoItem.Nombre);
+                _cmbEmpleado.DataSource = new List<FiltroEmpleadoItem> { new(null, "Todos los empleados") };
+                _cmbEmpleado.SelectedIndex = 0;
+            }
+            finally
+            {
+                _actualizandoUi = false;
+            }
+
+            SuscribirEventosFiltro();
+
             await CargarEmpleadosFiltroAsync();
             if (IsDisposed)
                 return;
@@ -427,6 +440,18 @@ public sealed class ImportacionExcelView : UserControl
             if (!IsDisposed)
                 UiTheme.MostrarError(this, $"No se pudieron cargar las asistencias iniciales.\n\n{ex.Message}");
         }
+    }
+
+    private void SuscribirEventosFiltro()
+    {
+        if (_eventosFiltroSuscritos)
+            return;
+
+        _chkTodosAnios.CheckedChanged += ChkTodosAnios_CheckedChanged;
+        _nudAnio.ValueChanged += Filtro_Changed;
+        _cmbMes.SelectedIndexChanged += Filtro_Changed;
+        _cmbEmpleado.SelectedIndexChanged += Filtro_Changed;
+        _eventosFiltroSuscritos = true;
     }
 
     private void BtnSeleccionarArchivo_Click(object? sender, EventArgs e)
