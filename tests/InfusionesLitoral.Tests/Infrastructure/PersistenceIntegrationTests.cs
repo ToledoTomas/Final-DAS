@@ -111,6 +111,45 @@ public class PersistenceIntegrationTests
     }
 
     [Fact]
+    public async Task DataSeeder_BaseConCatalogosModificados_NoResucitaFeriadoEliminadoNiDuplicaRenombrados()
+    {
+        await using var testDb = await CreateSqliteDbAsync();
+        var db = testDb.Context;
+
+        await DataSeeder.SeedAsync(db);
+
+        var feriadoSoberania = await db.Feriados.SingleAsync(f => f.Fecha == new DateOnly(2026, 11, 20));
+        db.Feriados.Remove(feriadoSoberania);
+
+        var areaProduccion = await db.Areas.SingleAsync(a => a.Nombre == "Producción");
+        areaProduccion.ActualizarNombre("Planta Producción");
+
+        var conceptoViaticos = await db.ConceptosSalariales.SingleAsync(c => c.Nombre == "Viáticos");
+        conceptoViaticos.Actualizar(
+            "Viáticos Planta",
+            conceptoViaticos.Tipo,
+            conceptoViaticos.TipoCalculo,
+            conceptoViaticos.Valor,
+            conceptoViaticos.EsGlobal);
+
+        await db.SaveChangesAsync();
+
+        await using var restartDb = testDb.CreateFreshContext();
+        await DataSeeder.SeedAsync(restartDb);
+
+        await using var verifyDb = testDb.CreateFreshContext();
+        Assert.False(await verifyDb.Feriados.AnyAsync(f => f.Fecha == new DateOnly(2026, 11, 20)));
+        Assert.Equal(11, await verifyDb.Feriados.CountAsync());
+        Assert.Equal(5, await verifyDb.Areas.CountAsync());
+        Assert.False(await verifyDb.Areas.AnyAsync(a => a.Nombre == "Producción"));
+        Assert.True(await verifyDb.Areas.AnyAsync(a => a.Nombre == "Planta Producción"));
+        Assert.Equal(5, await verifyDb.ConceptosSalariales.CountAsync());
+        Assert.False(await verifyDb.ConceptosSalariales.AnyAsync(c => c.Nombre == "Viáticos"));
+        Assert.True(await verifyDb.ConceptosSalariales.AnyAsync(c => c.Nombre == "Viáticos Planta"));
+        Assert.Equal(8, await verifyDb.Roles.CountAsync());
+    }
+
+    [Fact]
     public async Task Rol_MismoNombreEnDistintasAreas_Persiste_YMismoNombreEnMismaArea_LanzaDbUpdateException()
     {
         await using var testDb = await CreateSqliteDbAsync();

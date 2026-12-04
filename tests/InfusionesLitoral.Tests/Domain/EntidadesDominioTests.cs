@@ -120,6 +120,15 @@ public class EntidadesDominioTests
         Assert.Equal("Marcos Sosa", empleado.NombreCompleto);
     }
 
+    [Fact]
+    public void Empleado_ObtenerSueldoBase_SinRolCargado_LanzaDomainException()
+    {
+        var empleadoSinRol = (Empleado)Activator.CreateInstance(typeof(Empleado), nonPublic: true)!;
+
+        var ex = Assert.Throws<DomainException>(() => empleadoSinRol.ObtenerSueldoBase());
+        Assert.Contains("rol cargado", ex.Message, StringComparison.OrdinalIgnoreCase);
+    }
+
     [Theory]
     [InlineData(0)]
     [InlineData(-5)]

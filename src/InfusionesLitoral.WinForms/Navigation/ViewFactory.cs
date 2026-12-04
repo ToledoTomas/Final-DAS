@@ -3,7 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace InfusionesLitoral.WinForms.Navigation;
 
 /// <summary>
-/// Resuelve instancias transientes de vistas utilizando el proveedor de servicios.
+/// Crea instancias transientes de vistas mediante el contenedor de servicios sin retener su ciclo de vida en el proveedor raíz.
 /// </summary>
 public sealed class ViewFactory : IViewFactory
 {
@@ -15,5 +15,5 @@ public sealed class ViewFactory : IViewFactory
     }
 
     public UserControl CrearVista<TView>() where TView : UserControl
-        => _serviceProvider.GetRequiredService<TView>();
+        => ActivatorUtilities.CreateInstance<TView>(_serviceProvider);
 }

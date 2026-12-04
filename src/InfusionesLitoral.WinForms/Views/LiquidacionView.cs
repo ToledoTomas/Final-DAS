@@ -512,12 +512,11 @@ public sealed class LiquidacionView : UserControl
         {
             _dgvEmpleados.EndEdit();
 
-            var seleccionados = _filas
+            var seleccionadas = _filas
                 .Where(f => f.Seleccionado && !f.YaLiquidado)
-                .Select(f => f.EmpleadoId)
                 .ToList();
 
-            if (seleccionados.Count == 0)
+            if (seleccionadas.Count == 0)
             {
                 UiTheme.MostrarAdvertencia(this, "Seleccione al menos un empleado en estado Pendiente para liquidar.");
                 return;
@@ -526,15 +525,15 @@ public sealed class LiquidacionView : UserControl
             var anio = (int)_nudAnio.Value;
             var mes = ObtenerMesSeleccionado();
             var nombreMes = NombresMeses[mes - 1];
-            var totalAsistencias = _filas.Sum(f => f.CantidadAsistencias);
+            var totalAsistencias = seleccionadas.Sum(f => f.CantidadAsistencias);
 
             var notaAsistencias = totalAsistencias == 0
-                ? "\n\nNota: no hay asistencias registradas para este período; las horas extras y demoras se calcularán en $0,00."
+                ? "\n\nNota: no hay asistencias registradas para los empleados seleccionados en este período; las horas extras y demoras se calcularán en $0,00."
                 : string.Empty;
 
             if (!UiTheme.Confirmar(
                     this,
-                    $"¿Confirma procesar la liquidación de {seleccionados.Count} empleado(s) para {nombreMes} {anio}?{notaAsistencias}",
+                    $"¿Confirma procesar la liquidación de {seleccionadas.Count} empleado(s) para {nombreMes} {anio}?{notaAsistencias}",
                     "Confirmar liquidación"))
             {
                 return;
@@ -546,7 +545,7 @@ public sealed class LiquidacionView : UserControl
             {
                 var servicio = scope.ServiceProvider.GetRequiredService<ILiquidacionService>();
                 var res = await servicio.ProcesarLiquidacionAsync(
-                    new ProcesarLiquidacionRequestDto(anio, mes, seleccionados));
+                    new ProcesarLiquidacionRequestDto(anio, mes, seleccionadas.Select(f => f.EmpleadoId).ToList()));
 
                 if (IsDisposed)
                     return;
@@ -625,7 +624,7 @@ public sealed class LiquidacionView : UserControl
             _actualizandoUi = false;
         }
 
-        _panelAvisoSinAsistencias.Visible = filas.Sum(f => f.CantidadAsistencias) == 0;
+        _panelAvisoSinAsistencias.Visible = filas.Count > 0 && filas.Sum(f => f.CantidadAsistencias) == 0;
         ActualizarResumenYBotones();
     }
 

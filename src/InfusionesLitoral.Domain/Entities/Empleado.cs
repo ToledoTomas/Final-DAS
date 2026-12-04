@@ -97,7 +97,8 @@ public partial class Empleado
 
     public void Desactivar() => Activo = false;
 
-    public decimal ObtenerSueldoBase() => Rol.SueldoBase;
+    public decimal ObtenerSueldoBase()
+        => Rol?.SueldoBase ?? throw new DomainException("El empleado no tiene el rol cargado.");
 
     public void AgregarConcepto(ConceptoSalarial concepto)
     {

@@ -20,6 +20,7 @@ public sealed class FeriadosView : UserControl
     private Button _btnAgregar = null!;
     private Button _btnEliminar = null!;
 
+    private int _solicitudFeriadosSeq;
     private bool _actualizandoUi;
 
     public FeriadosView(IServiceScopeFactory scopeFactory)
@@ -357,6 +358,7 @@ public sealed class FeriadosView : UserControl
     private async Task CargarFeriadosAsync(int? idASeleccionar = null)
     {
         var anio = (int)_nudAnio.Value;
+        var seq = ++_solicitudFeriadosSeq;
         List<FeriadoDto> feriados;
         using (var scope = _scopeFactory.CreateScope())
         {
@@ -364,7 +366,7 @@ public sealed class FeriadosView : UserControl
             feriados = (await servicio.ListarPorAnioAsync(anio)).ToList();
         }
 
-        if (IsDisposed)
+        if (IsDisposed || seq != _solicitudFeriadosSeq)
             return;
 
         _actualizandoUi = true;

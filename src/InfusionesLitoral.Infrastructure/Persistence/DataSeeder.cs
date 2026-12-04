@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 namespace InfusionesLitoral.Infrastructure.Persistence;
 
 /// <summary>
-/// Siembra de forma idempotente los catálogos iniciales (áreas, roles, conceptos salariales y feriados 2026).
+/// Siembra los catálogos iniciales (áreas, roles, conceptos salariales y feriados 2026) únicamente cuando la base está vacía.
 /// </summary>
 public static class DataSeeder
 {
@@ -59,6 +59,36 @@ public static class DataSeeder
     {
         ArgumentNullException.ThrowIfNull(db);
 
+        if (await db.Areas.AnyAsync(ct)
+            || await db.Roles.AnyAsync(ct)
+            || await db.ConceptosSalariales.AnyAsync(ct)
+            || await db.Feriados.AnyAsync(ct))
+        {
+            return;
+        }
+
+        if (db.Database.CurrentTransaction is null && db.Database.IsRelational())
+        {
+            await using var transaction = await db.Database.BeginTransactionAsync(ct);
+            try
+            {
+                await SeedInicialAsync(db, ct);
+                await transaction.CommitAsync(ct);
+            }
+            catch
+            {
+                await transaction.RollbackAsync(CancellationToken.None);
+                throw;
+            }
+
+            return;
+        }
+
+        await SeedInicialAsync(db, ct);
+    }
+
+    private static async Task SeedInicialAsync(AppDbContext db, CancellationToken ct)
+    {
         await SeedAreasAsync(db, ct);
         await SeedRolesAsync(db, ct);
         await SeedConceptosAsync(db, ct);

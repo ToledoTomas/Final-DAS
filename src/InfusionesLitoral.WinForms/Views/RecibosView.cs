@@ -290,7 +290,7 @@ public sealed class RecibosView : UserControl
         _lblTotalNetoPagar = new Label
         {
             Text = $"Total Neto a Pagar del período: {UiTheme.FormatearMoneda(0m)}",
-            Font = new Font("Segoe UI", 11F, FontStyle.Bold),
+            Font = UiTheme.FuenteSubtitulo,
             ForeColor = UiTheme.Primary,
             AutoSize = true,
             Margin = new Padding(0, 0, 18, 0)

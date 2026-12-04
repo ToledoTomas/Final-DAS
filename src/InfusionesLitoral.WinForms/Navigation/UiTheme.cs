@@ -40,6 +40,8 @@ public static class UiTheme
     public static readonly Font FuenteNormal = new("Segoe UI", 9.5F, FontStyle.Regular);
     public static readonly Font FuenteNegrita = new("Segoe UI", 9.5F, FontStyle.Bold);
     public static readonly Font FuentePequena = new("Segoe UI", 8.5F, FontStyle.Regular);
+    public static Font FuenteSidebarMarca { get; } = new("Segoe UI", 11.5F, FontStyle.Bold);
+    public static Font FuenteSidebarSeccion { get; } = new("Segoe UI", 8.5F, FontStyle.Bold);
 
     public static string FormatearMoneda(decimal monto)
         => monto.ToString("$ #,##0.00", CulturaArgentina);

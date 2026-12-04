@@ -94,7 +94,7 @@ public sealed class MainForm : Form
         var lblEmpresa = new Label
         {
             Text = "Infusiones del Litoral S.A.",
-            Font = new Font("Segoe UI", 11.5F, FontStyle.Bold),
+            Font = UiTheme.FuenteSidebarMarca,
             ForeColor = UiTheme.SidebarText,
             AutoSize = true,
             MaximumSize = new Size(212, 0),
@@ -161,7 +161,7 @@ public sealed class MainForm : Form
         var label = new Label
         {
             Text = titulo,
-            Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
+            Font = UiTheme.FuenteSidebarSeccion,
             ForeColor = UiTheme.SidebarMutedText,
             AutoSize = false,
             Height = 24,

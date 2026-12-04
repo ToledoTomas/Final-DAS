@@ -268,6 +268,7 @@ public sealed class ImportacionExcelView : UserControl
             IntegralHeight = false
         };
         _lstMensajes.Items.Add("Seleccione un archivo .xlsx y presione Importar.");
+        ActualizarHorizontalExtentMensajes();
 
         layout.Controls.Add(lblTitulo, 0, 0);
         layout.Controls.Add(contadores, 0, 1);
@@ -723,6 +724,7 @@ public sealed class ImportacionExcelView : UserControl
         try
         {
             _lstMensajes.Items.Clear();
+            _lstMensajes.HorizontalExtent = 0;
 
             foreach (var adv in resultado.Advertencias)
                 _lstMensajes.Items.Add($"[Advertencia] {adv}");
@@ -740,6 +742,8 @@ public sealed class ImportacionExcelView : UserControl
                 var total = resultado.Advertencias.Count + resultado.Errores.Count;
                 _lblResumenMensajes.Text = $"Advertencias y errores por fila ({total})";
             }
+
+            ActualizarHorizontalExtentMensajes();
         }
         finally
         {
@@ -759,13 +763,33 @@ public sealed class ImportacionExcelView : UserControl
         try
         {
             _lstMensajes.Items.Clear();
+            _lstMensajes.HorizontalExtent = 0;
             foreach (var linea in mensajeError.Split(["\r\n", "\n"], StringSplitOptions.RemoveEmptyEntries))
                 _lstMensajes.Items.Add(linea);
+
+            ActualizarHorizontalExtentMensajes();
         }
         finally
         {
             _lstMensajes.EndUpdate();
         }
+    }
+
+    private void ActualizarHorizontalExtentMensajes()
+    {
+        int maxWidth = 0;
+        foreach (var item in _lstMensajes.Items)
+        {
+            var texto = item?.ToString();
+            if (string.IsNullOrEmpty(texto))
+                continue;
+
+            var width = TextRenderer.MeasureText(texto, _lstMensajes.Font).Width;
+            if (width > maxWidth)
+                maxWidth = width;
+        }
+
+        _lstMensajes.HorizontalExtent = maxWidth > 0 ? maxWidth + 16 : 0;
     }
 
     private void SetBusy(bool busy)

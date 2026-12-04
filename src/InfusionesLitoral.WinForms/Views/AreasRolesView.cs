@@ -10,6 +10,8 @@ namespace InfusionesLitoral.WinForms.Views;
 /// </summary>
 public sealed class AreasRolesView : UserControl
 {
+    private sealed record AreaComboItem(int Id, string Nombre);
+
     private readonly IServiceScopeFactory _scopeFactory;
 
     private DataGridView _dgvAreas = null!;
@@ -36,6 +38,8 @@ public sealed class AreasRolesView : UserControl
     private int? _areaEditandoId;
     private RolDto? _rolSeleccionado;
     private int? _rolEditandoId;
+    private int _solicitudAreasSeq;
+    private int _solicitudRolesSeq;
     private bool _actualizandoUi;
 
     public AreasRolesView(IServiceScopeFactory scopeFactory)
@@ -597,6 +601,7 @@ public sealed class AreasRolesView : UserControl
 
     private async Task CargarAreasAsync(int? areaIdASeleccionar = null, int? rolIdASeleccionar = null)
     {
+        var seq = ++_solicitudAreasSeq;
         List<AreaDto> todasAreas;
         using (var scope = _scopeFactory.CreateScope())
         {
@@ -604,7 +609,7 @@ public sealed class AreasRolesView : UserControl
             todasAreas = (await areaService.ListarAsync(soloActivas: false)).ToList();
         }
 
-        if (IsDisposed)
+        if (IsDisposed || seq != _solicitudAreasSeq)
             return;
 
         _todasAreas = todasAreas;
@@ -615,9 +620,13 @@ public sealed class AreasRolesView : UserControl
         _actualizandoUi = true;
         try
         {
-            _cmbRolArea.DisplayMember = nameof(AreaDto.Nombre);
-            _cmbRolArea.ValueMember = nameof(AreaDto.Id);
-            _cmbRolArea.DataSource = _todasAreas.ToList();
+            var comboAreas = _todasAreas
+                .Select(a => new AreaComboItem(a.Id, a.Activo ? a.Nombre : $"{a.Nombre} (Inactiva)"))
+                .ToList();
+
+            _cmbRolArea.DisplayMember = nameof(AreaComboItem.Nombre);
+            _cmbRolArea.ValueMember = nameof(AreaComboItem.Id);
+            _cmbRolArea.DataSource = comboAreas;
 
             _dgvAreas.DataSource = visibles;
             UiTheme.SeleccionarFila<AreaDto>(
@@ -641,6 +650,7 @@ public sealed class AreasRolesView : UserControl
         _areaSeleccionada = area;
         if (area is null)
         {
+            ++_solicitudRolesSeq;
             PrepararNuevaArea(limpiarSeleccionGrilla: false);
             _lblRolesTitulo.Text = "Roles del área";
             _actualizandoUi = true;
@@ -668,6 +678,7 @@ public sealed class AreasRolesView : UserControl
 
     private async Task CargarRolesAreaAsync(int areaId, int? rolIdASeleccionar = null)
     {
+        var seq = ++_solicitudRolesSeq;
         List<RolDto> roles;
         using (var scope = _scopeFactory.CreateScope())
         {
@@ -675,7 +686,7 @@ public sealed class AreasRolesView : UserControl
             roles = (await rolService.ListarPorAreaAsync(areaId, soloActivos: _chkRolesSoloActivos.Checked)).ToList();
         }
 
-        if (IsDisposed)
+        if (IsDisposed || seq != _solicitudRolesSeq)
             return;
 
         _actualizandoUi = true;
