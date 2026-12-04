@@ -40,9 +40,9 @@ InfusionesLitoral.sln
 
 ## Requisitos en Windows
 
-- **Visual Studio 2022** versión **17.12 o superior** (con carga de trabajo *Desarrollo de escritorio de .NET*).
-- **.NET 9 SDK** (`net9.0` / `net9.0-windows`).
-- **SQL Server** (LocalDB incluido con Visual Studio 2022, SQL Server Express o SQL Server Developer).
+- **Visual Studio 2026** (con carga de trabajo *Desarrollo de escritorio de .NET*).
+- **.NET 10 SDK** (`net10.0` / `net10.0-windows`).
+- **SQL Server** (LocalDB incluido con Visual Studio, SQL Server Express o SQL Server Developer).
 
 ---
 
@@ -71,7 +71,7 @@ Al iniciar `InfusionesLitoral.WinForms`, la aplicación ejecuta automáticamente
 
 ## Flujo de Prueba Rápida con `Registros.xlsx`
 
-1. Abrir `InfusionesLitoral.sln` en Visual Studio 2022 (el proyecto de inicio predeterminado es `InfusionesLitoral.WinForms`) y ejecutar con **F5**.
+1. Abrir `InfusionesLitoral.sln` en Visual Studio 2026 (el proyecto de inicio predeterminado es `InfusionesLitoral.WinForms`) y ejecutar con **F5**.
 2. **Importación Excel:** ir a **Importación Excel**, presionar **Seleccionar archivo Excel...**, elegir `Registros.xlsx` (raíz del repositorio) con ambas casillas marcadas y presionar **Importar**.
    - Resultado esperado: **12 empleados importados**, **28 asistencias importadas**, **0 errores** (si se vuelve a importar, omite los 12 empleados y 28 asistencias de forma idempotente).
 3. **Liquidación de Noviembre 2026:** ir a **Liquidación de Sueldos**, verificar el período **Año: 2026** / **Mes: 11 - Noviembre** (seleccionado por defecto), revisar los empleados pendientes con sus asistencias y presionar **Procesar Liquidación**.

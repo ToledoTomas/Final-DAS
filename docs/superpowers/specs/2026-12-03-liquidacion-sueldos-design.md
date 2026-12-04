@@ -22,7 +22,7 @@ El objetivo es construir desde cero una aplicación de escritorio en **.NET** qu
 - Ejecutar liquidaciones mensuales dentro de transacciones atómicas en SQL Server, impidiendo duplicaciones por `(Empleado, Año, Mes)` y conservando el detalle histórico inmutable de cada recibo.
 - Aplicar Clean Architecture y patrones GoF con propósito real y trazabilidad directa para una defensa oral.
 - Verificar automáticamente las reglas de negocio y el flujo de liquidación/importación con pruebas unitarias e integración (incluyendo todos los casos borde del PDF y de `Registros.xlsx`).
-- Compilar y testear en entorno Linux durante el desarrollo, abriendo y ejecutando sin fricción en Windows con Visual Studio 2022 + SQL Server.
+- Compilar y testear en entorno Linux durante el desarrollo, abriendo y ejecutando sin fricción en Windows con Visual Studio 2026 + SQL Server.
 
 ### No-objetivos (Non-goals)
 - Autenticación, login o gestión de usuarios/permisos (la consigna no los requiere).
@@ -40,18 +40,18 @@ El objetivo es construir desde cero una aplicación de escritorio en **.NET** qu
 
 ## 3. Restricciones técnicas y de entorno
 
-- **Versión de .NET:** `.NET 9` (`net9.0` para librerías/tests y `net9.0-windows` con `<EnableWindowsTargeting>true</EnableWindowsTargeting>` para el proyecto WinForms), última versión estable con soporte oficial en **Visual Studio 2022** (requiere VS 2022 17.12+). *(Decisión acordada con el usuario: última versión estable en VS 2022).*
+- **Versión de .NET:** `.NET 10` (`net10.0` para librerías/tests y `net10.0-windows` con `<EnableWindowsTargeting>true</EnableWindowsTargeting>` para el proyecto WinForms), versión LTS actual con soporte oficial en **Visual Studio 2026**. *(Migrado desde .NET 10 porque el entorno de ejecución solo dispone del runtime .NET 10).*
 - **Proyecto de inicio:** Windows Forms (`InfusionesLitoral.WinForms`), exigido explícitamente por la consigna.
-- **Base de datos relacional y ORM:** SQL Server + Entity Framework Core 9 (Code-First con migraciones). *(Decisión acordada con el usuario).*
-  - *(Decisión propuesta)* Cadena de conexión en `appsettings.json`, apuntando por defecto a `Server=(localdb)\MSSQLLocalDB;Database=InfusionesLitoralDB;Trusted_Connection=True;TrustServerCertificate=True;` (disponible de serie en VS 2022) y editable sin recompilar para SQL Server Express/Developer.
+- **Base de datos relacional y ORM:** SQL Server + Entity Framework Core 10 (Code-First con migraciones). *(Decisión acordada con el usuario).*
+  - *(Decisión propuesta)* Cadena de conexión en `appsettings.json`, apuntando por defecto a `Server=(localdb)\MSSQLLocalDB;Database=InfusionesLitoralDB;Trusted_Connection=True;TrustServerCertificate=True;` (disponible de serie en Visual Studio) y editable sin recompilar para SQL Server Express/Developer.
 - **Lectura de Excel:** `ClosedXML` (licencia MIT, sin dependencias nativas ni Excel instalado). *(Decisión propuesta).*
-- **Entorno de desarrollo vs ejecución visual:** El desarrollo y las pruebas automatizadas corren en Linux (usando contenedor `.NET 9 SDK`, ya que el host no tiene `dotnet` instalado); la ejecución visual y defensa se realizan en una máquina Windows con Visual Studio 2022 y SQL Server.
+- **Entorno de desarrollo vs ejecución visual:** El desarrollo y las pruebas automatizadas corren en Linux (usando contenedor `.NET 10 SDK`, ya que el host no tiene `dotnet` instalado); la ejecución visual y defensa se realizan en una máquina Windows con Visual Studio 2026 y SQL Server.
 
 ---
 
 ## 4. Enfoques evaluados y enfoque elegido
 
-Se evaluaron tres arquitecturas reales sobre `.NET 9 + WinForms + EF Core + SQL Server`:
+Se evaluaron tres arquitecturas reales sobre `.NET 10 + WinForms + EF Core + SQL Server`:
 
 1. **Clean Architecture pragmática (4 capas + Servicios de Aplicación + Patrones GoF + DI en WinForms) — *(Elegido por el usuario)***
    - `Domain` puro con entidades ricas y estrategias de cálculo; `Application` con servicios por caso de uso, puertos (`IUnitOfWork`, repositorios, `IExcelImportReader`) y Result Pattern; `Infrastructure` con EF Core/SQL Server, transacciones y ClosedXML; `WinForms` con DI y Factory de vistas; `Tests` con xUnit.
@@ -267,5 +267,5 @@ Shell principal (`MainForm`) con barra de navegación lateral y contenedor centr
 - Estética visual de WinForms (paleta de colores, tipografía, íconos, tamaños mínimos, orden de columnas y helpers de grilla).
 - Nombres internos exactos de DTOs, comandos internos de UI y organización de subcarpetas menores dentro de cada capa.
 - Generación del archivo inicial de migración EF Core (`InitialCreate`) compatible con SQL Server.
-- Configuración del entorno de compilación en Linux (uso de contenedor `.NET 9 SDK` si `dotnet` no está en el host) para ejecutar `dotnet build` y `dotnet test`.
-- `README.md` claro en la raíz con pasos para abrir en Visual Studio 2022, configurar `appsettings.json` si se usa SQL Server Express/Developer en lugar de LocalDB, y generar el ZIP de entrega `ApellidoNombreFinalDAS.zip`.
+- Configuración del entorno de compilación en Linux (uso de contenedor `.NET 10 SDK` si `dotnet` no está en el host) para ejecutar `dotnet build` y `dotnet test`.
+- `README.md` claro en la raíz con pasos para abrir en Visual Studio 2026, configurar `appsettings.json` si se usa SQL Server Express/Developer en lugar de LocalDB, y generar el ZIP de entrega `ApellidoNombreFinalDAS.zip`.

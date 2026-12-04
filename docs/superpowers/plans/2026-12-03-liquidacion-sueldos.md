@@ -4,15 +4,15 @@
 
 **Goal:** Construir desde cero la aplicación .NET de escritorio para *Infusiones del Litoral S.A.* que gestiona áreas, roles, empleados, conceptos salariales y feriados, importa `Registros.xlsx` y ejecuta liquidaciones mensuales transaccionales con cálculo automático de demoras, horas extras y recibos históricos inmutables.
 
-**Architecture:** Clean Architecture pragmática en 4 proyectos (`Domain`, `Application`, `Infrastructure`, `WinForms`) más `Tests` (xUnit). El dominio encapsula entidades ricas y estrategias GoF de cálculo sin dependencias externas; `Application` expone servicios por caso de uso, puertos (`IUnitOfWork`, repositorios, `IExcelImportReader`) y `Result<T>`; `Infrastructure` implementa EF Core 9 sobre SQL Server (con transacciones reales, migraciones y seed idempotente) y lectura Excel con `ClosedXML`; `WinForms` actúa como proyecto de inicio y Composition Root con DI y `IViewFactory`.
+**Architecture:** Clean Architecture pragmática en 4 proyectos (`Domain`, `Application`, `Infrastructure`, `WinForms`) más `Tests` (xUnit). El dominio encapsula entidades ricas y estrategias GoF de cálculo sin dependencias externas; `Application` expone servicios por caso de uso, puertos (`IUnitOfWork`, repositorios, `IExcelImportReader`) y `Result<T>`; `Infrastructure` implementa EF Core 10 sobre SQL Server (con transacciones reales, migraciones y seed idempotente) y lectura Excel con `ClosedXML`; `WinForms` actúa como proyecto de inicio y Composition Root con DI y `IViewFactory`.
 
-**Tech Stack:** .NET 9 (`net9.0` / `net9.0-windows` con `EnableWindowsTargeting=true`), C# 13, Entity Framework Core 9 + SQL Server (`Microsoft.EntityFrameworkCore.SqlServer`), `ClosedXML`, `Microsoft.Extensions.DependencyInjection`, `Microsoft.Extensions.Configuration.Json`, `xUnit`, `Microsoft.EntityFrameworkCore.Sqlite` (tests de integración relacionales).
+**Tech Stack:** .NET 10 (`net10.0` / `net10.0-windows` con `EnableWindowsTargeting=true`), C# 14, Entity Framework Core 10 + SQL Server (`Microsoft.EntityFrameworkCore.SqlServer`), `ClosedXML`, `Microsoft.Extensions.DependencyInjection`, `Microsoft.Extensions.Configuration.Json`, `xUnit`, `Microsoft.EntityFrameworkCore.Sqlite` (tests de integración relacionales).
 
 **Spec:** `docs/superpowers/specs/2026-12-03-liquidacion-sueldos-design.md`
 
 ## Global Constraints
 
-- **Target Frameworks:** `net9.0` en `Domain`, `Application`, `Infrastructure`, `Tests`; `net9.0-windows` con `<UseWindowsForms>true</UseWindowsForms>` y `<EnableWindowsTargeting>true</EnableWindowsTargeting>` en `WinForms` (compatible con Visual Studio 2022 17.12+).
+- **Target Frameworks:** `net10.0` en `Domain`, `Application`, `Infrastructure`, `Tests`; `net10.0-windows` con `<UseWindowsForms>true</UseWindowsForms>` y `<EnableWindowsTargeting>true</EnableWindowsTargeting>` en `WinForms` (compatible con Visual Studio 2026).
 - **Regla de dependencias:** `Domain` cero dependencias externas; `Application` solo `Domain`; `Infrastructure` solo `Application` + `Domain` + EF Core SqlServer + ClosedXML; `WinForms` referencia `Infrastructure` únicamente en `Program.cs` (Composition Root), y sus vistas/formularios dependen solo de `Application`.
 - **Proyecto de inicio:** `InfusionesLitoral.WinForms`.
 - **Base de datos por defecto:** SQL Server vía `appsettings.json` con `Server=(localdb)\MSSQLLocalDB;Database=InfusionesLitoralDB;Trusted_Connection=True;TrustServerCertificate=True;`, migraciones Code-First (`Database.MigrateAsync()`) y seed idempotente al arrancar.
@@ -148,7 +148,7 @@ tests/
 
 ---
 
-### Task 1: Inicialización de Git, SDK .NET 9 y Solución Clean Architecture
+### Task 1: Inicialización de Git, SDK .NET 10 y Solución Clean Architecture
 
 **Files:**
 - Create: `.gitignore`
@@ -164,24 +164,24 @@ tests/
 - Consumes: ninguna.
 - Produces: solución compilable `InfusionesLitoral.sln` con los 5 proyectos, referencias de proyecto según regla de dependencias y paquetes NuGet (`Microsoft.EntityFrameworkCore.SqlServer` 9.x, `Microsoft.EntityFrameworkCore.Design` 9.x, `ClosedXML` 0.104.x/0.105.x, `Microsoft.Extensions.DependencyInjection` 9.x, `Microsoft.Extensions.Configuration.Json` 9.x, `xunit`, `Microsoft.EntityFrameworkCore.Sqlite` 9.x).
 
-- [ ] **Step 1: Verificar/instalar .NET 9 SDK y crear repositorio Git + `.gitignore`**
+- [ ] **Step 1: Verificar/instalar .NET 10 SDK y crear repositorio Git + `.gitignore`**
 
 Si `dotnet --list-sdks` no muestra `9.0`, instalar localmente con `curl -sSL https://dot.net/v1/dotnet-install.sh | bash -s -- --channel 9.0 --install-dir "$HOME/.dotnet"` y usar `export PATH="$HOME/.dotnet:$PATH"`. Inicializar `git init`, crear `.gitignore` estándar de .NET (`bin/`, `obj/`, `.vs/`, `*.user`, `*.suo`, `TestResults/`) sin ignorar `FINAL 2026 DAS.pdf`, `Registros.xlsx` ni `docs/`.
 
 - [ ] **Step 2: Crear `InfusionesLitoral.sln` y los 5 proyectos con sus dependencias exactas**
 
-Crear `classlib` (`net9.0`) para `Domain`, `Application`, `Infrastructure`; `winforms` (`net9.0-windows`, `<EnableWindowsTargeting>true</EnableWindowsTargeting>`) para `WinForms`; `xunit` (`net9.0`) para `Tests`.
+Crear `classlib` (`net10.0`) para `Domain`, `Application`, `Infrastructure`; `winforms` (`net10.0-windows`, `<EnableWindowsTargeting>true</EnableWindowsTargeting>`) para `WinForms`; `xunit` (`net10.0`) para `Tests`.
 Agregar referencias:
 - `Application` → `Domain`
 - `Infrastructure` → `Application`, `Domain`
 - `WinForms` → `Application`, `Infrastructure`
 - `Tests` → `Domain`, `Application`, `Infrastructure`
-*(Mantener `Tests` en `net9.0` puro para que ejecute en Linux sin runtime desktop de Windows; la verificación de DI de Task 8 valida `AddInfrastructure` + `AddApplicationServices` y `dotnet build` valida `WinForms` con `EnableWindowsTargeting=true`.)*
+*(Mantener `Tests` en `net10.0` puro para que ejecute en Linux sin runtime desktop de Windows; la verificación de DI de Task 8 valida `AddInfrastructure` + `AddApplicationServices` y `dotnet build` valida `WinForms` con `EnableWindowsTargeting=true`.)*
 
 Instalar paquetes NuGet:
-- `Infrastructure`: `Microsoft.EntityFrameworkCore.SqlServer` (9.*), `Microsoft.EntityFrameworkCore.Design` (9.*), `ClosedXML`
-- `WinForms`: `Microsoft.Extensions.DependencyInjection` (9.*), `Microsoft.Extensions.Configuration.Json` (9.*)
-- `Tests`: `Microsoft.EntityFrameworkCore.Sqlite` (9.*)
+- `Infrastructure`: `Microsoft.EntityFrameworkCore.SqlServer` (10.*), `Microsoft.EntityFrameworkCore.Design` (10.*), `ClosedXML`
+- `WinForms`: `Microsoft.Extensions.DependencyInjection` (10.*), `Microsoft.Extensions.Configuration.Json` (10.*)
+- `Tests`: `Microsoft.EntityFrameworkCore.Sqlite` (10.*)
 
 - [ ] **Step 3: Escribir el test de arquitectura (TDD)**
 
@@ -229,7 +229,7 @@ Expected: Build succeeded (5 proyectos, incluyendo `WinForms` con `EnableWindows
 
 ```bash
 git add .gitignore InfusionesLitoral.sln src/ tests/ docs/
-git commit -m "chore: scaffold Clean Architecture solution on .NET 9"
+git commit -m "chore: scaffold Clean Architecture solution on .NET 10"
 ```
 
 ---
@@ -566,7 +566,7 @@ Detalles críticos de Fluent API:
 
 - [ ] **Step 4: Generar la migración EF Core `InitialCreate` para SQL Server y ejecutar tests**
 
-Instalar `dotnet-ef` local tool (`dotnet new tool-manifest && dotnet tool install dotnet-ef --version 9.*`) y ejecutar:
+Instalar `dotnet-ef` local tool (`dotnet new tool-manifest && dotnet tool install dotnet-ef --version 10.*`) y ejecutar:
 `dotnet ef migrations add InitialCreate --project src/InfusionesLitoral.Infrastructure --startup-project src/InfusionesLitoral.Infrastructure --output-dir Persistence/Migrations`
 *(Nota: `DesignTimeDbContextFactory` permite generar la migración sin necesidad de conectar a SQL Server).*
 Revisar la migración generada para confirmar que no tiene múltiples `ON DELETE CASCADE` en SQL Server y que incluye la AK/FK compuesta `(RolId, AreaId)` y todos los índices únicos.
@@ -719,7 +719,7 @@ Detalles obligatorios:
 Incluir de forma concisa:
 - Descripción del proyecto (*Infusiones del Litoral S.A.* — Final DAS UAI).
 - Diagrama de capas Clean Architecture y tabla de patrones de diseño aplicados (con ubicación exacta en el código para la defensa oral).
-- Requisitos en Windows (Visual Studio 2022 17.12+, .NET 9 SDK, SQL Server / LocalDB).
+- Requisitos en Windows (Visual Studio 2026, .NET 10 SDK, SQL Server / LocalDB).
 - Cómo configurar `src/InfusionesLitoral.WinForms/appsettings.json` si se usa SQL Server Express/Developer en lugar de `(localdb)\MSSQLLocalDB`.
 - Flujo de prueba rápida paso a paso usando `Registros.xlsx` (importar → liquidar noviembre 2026 → consultar recibos y validar ejemplos del PDF).
 - Cómo correr `dotnet test` y cómo armar `ApellidoNombreFinalDAS.zip` excluyendo `bin/`, `obj/` y `.vs/`.
