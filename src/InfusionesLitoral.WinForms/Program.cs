@@ -62,6 +62,9 @@ internal static class Program
         services.AddTransient<EmpleadosView>();
         services.AddTransient<ConceptosView>();
         services.AddTransient<FeriadosView>();
+        services.AddTransient<ImportacionExcelView>();
+        services.AddTransient<LiquidacionView>();
+        services.AddTransient<RecibosView>();
 
         using var provider = services.BuildServiceProvider(new ServiceProviderOptions
         {

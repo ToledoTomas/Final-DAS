@@ -51,6 +51,11 @@ public sealed class MainForm : Form
         AgregarBotonNavegacion<ConceptosView>("Conceptos Salariales");
         AgregarBotonNavegacion<FeriadosView>("Feriados");
 
+        AgregarSeccionNavegacion("OPERACIONES");
+        AgregarBotonNavegacion<ImportacionExcelView>("Importación Excel");
+        AgregarBotonNavegacion<LiquidacionView>("Liquidación de Sueldos");
+        AgregarBotonNavegacion<RecibosView>("Recibos y Netos");
+
         ResumeLayout(performLayout: false);
     }
 
